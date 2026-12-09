@@ -582,23 +582,33 @@ function tickCountdown(){
 function renderHijri(){
   var tz=state.place.tz;
   var h=hijriParts(new Date(),tz);
-  if(!h){$("hijriLine").textContent="";$("ramadanBanner").textContent="";return;}
+  if(!h){$("hijriLine").textContent="";$("ramadanBanner").textContent="";window.__ramadanTargetMs=null;return;}
   $("hijriLine").textContent=h.day+" "+HIJRI_MONTHS[h.month-1]+" "+h.year+" AH";
   if(h.month===9){
+    window.__ramadanTargetMs=null;
     $("ramadanBanner").innerHTML="🌙 <b>"+t("ramadanDay")+" "+h.day+"</b> — "+h.day+" Ramadan "+h.year+" AH";
   }else{
-    var days=null;
+    var days=null,targetMs=null;
     var base=Date.UTC(cityTodayParts(tz).year,cityTodayParts(tz).month-1,cityTodayParts(tz).day,12);
     for(var i=1;i<=400;i++){
       var d=new Date(base+i*86400000);
       var hp=hijriParts(d,tz);
-      if(hp&&hp.month===9&&hp.day===1){days=i;break;}
+      if(hp&&hp.month===9&&hp.day===1){days=i;var dp=cityTodayParts(tz);var td=new Date(Date.UTC(dp.year,dp.month-1,dp.day+i));targetMs=instantFor(td.getUTCFullYear(),td.getUTCMonth()+1,td.getUTCDate(),0,tz);break;}
     }
+    window.__ramadanTargetMs=targetMs;
     $("ramadanBanner").innerHTML=days!==null
-      ? "🌙 <b>"+days+" "+t("daysUntil")+"</b> — "+t("untilRamadan")
+      ? "🌙 <b>"+days+" "+t("daysUntil")+"</b> — <span id=\"ramadanLive\"></span> · "+t("untilRamadan")
       : "🌙 Ramadan "+(h.month>9?(h.year+1):h.year)+" AH";
+    tickRamadanLive();
   }
   return h;
+}
+function tickRamadanLive(){
+  var el=document.getElementById("ramadanLive");
+  if(!el||!window.__ramadanTargetMs)return;
+  var ms=window.__ramadanTargetMs-Date.now();if(ms<0)ms=0;
+  var d=Math.floor(ms/86400000);
+  el.textContent=d+"d "+fmtCountdown(ms-d*86400000);
 }
 function baseDuaIndex(){
   var h=hijriParts(new Date(),state.place.tz);
@@ -709,7 +719,7 @@ function init(){
   $("langFa").addEventListener("click",function(){lang="fa";applyLang();refreshAll();});
   applyLang();
   refreshAll();
-  setInterval(tickCountdown,1000);
+  setInterval(function(){tickCountdown();tickRamadanLive();},1000);
   setInterval(function(){renderHijri();renderTracker();},60000);
 }
 document.addEventListener("DOMContentLoaded",init);
