@@ -2,6 +2,8 @@
 
 A calm, mobile-first Ramadan companion web app built for the **BuildGood Ramadan Global Buildathon** (LaunchGood × Replit, Productivity track, solo entry).
 
+**▶ Live demo: https://suhoor-iftar-companion.pages.dev/** · 🎬 Demo video: https://youtu.be/RwwyXLa_OHs
+
 **One file. No build step. No API keys. No account. Works fully client-side** — prayer times are computed on the device with a PrayTimes-style solar calculation, and all personal data stays in the browser's `localStorage`.
 
 ## Features
@@ -58,8 +60,8 @@ Additional checks performed:
 ## Files
 
 - `index.html` — the entire app (HTML + CSS + JS, ~51 KB).
+- `_headers` — Cloudflare Pages response headers for the live deployment.
 - `README.md` — this file.
-- `screenshots/` — mobile screenshots of the home, countdowns/times, and dua/tracker sections (handy for the demo video / submission page).
 
 ## Demo script idea (30–45 seconds)
 
